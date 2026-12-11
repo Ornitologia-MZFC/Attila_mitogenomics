@@ -46,7 +46,7 @@ This repository contains the R and Python scripts to calculate the metrics repor
 
 5. *Sets the gene order on the X-axis:* converts Gene into a factor using unique(Gene) to preserve the order in which genes appear in the table rather than sorting them alphabetically.
 
-7. *Creates three vertically stacked panels (facet_wrap with ncol = 1):*
+7. *Creates three vertically stacked panels:*
 
    -- Displays lines and points (geom_line + geom_point) connecting genes by lineage, using custom colors and line types (dotted, solid, longdash).
 
