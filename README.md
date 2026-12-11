@@ -7,7 +7,7 @@ Photo by Hector Bottai. Source: https://es.wikipedia.org/wiki/Attila_spadiceus, 
 
 This repository contains the R and Python scripts to calculate the metrics reported in the article.
 
-The Python script ([MetricasPCGs.py] (https://github.com/Ornitologia-MZFC/Attila_mitogenomics/blob/main/M%C3%A9tricas_PCGs.py.txt) using Biopython) automates the extraction of protein-coding sequences (CDSs) from annotated genomes and calculates basic nucleotide composition statistics for each extracted gene, saving all results in batch.
+The Python script ([MetricasPCGs.py](https://github.com/Ornitologia-MZFC/Attila_mitogenomics/blob/main/M%C3%A9tricas_PCGs.py.txt) using Biopython) automates the extraction of protein-coding sequences (CDSs) from annotated genomes and calculates basic nucleotide composition statistics for each extracted gene, saving all results in batch.
 
 **Summary of its functionality:** 
 
