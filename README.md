@@ -2,9 +2,11 @@
 
 This repository corresponds the manuscript "Mitogenomic differentiation supports the existence of cryptic speciation in Attila spadiceus (Gmelin, 1789) (Aves: Tyrannidae)" authored by Patrícia Mendonça, Juliana Araripe, Adolfo G. Navarro-Sigüenza, Alexander Llanes-Quevedo, Lincoln Silva Carneiro, and Péricles S. Rêgo.
 
+![Descripción de la imagen](images/figura1.png)
+
 This repository contains the R and Python scripts to calculate the metrics reported in the article.
 
-The Python script (MetricasPCGs.py (https://github.com/Ornitologia-MZFC/Attila_mitogenomics/blob/main/MetricasPCGs_SCRIPT.R) using Biopython) automates the extraction of protein-coding sequences (CDSs) from annotated genomes and calculates basic nucleotide composition statistics for each extracted gene, saving all results in batch.
+The Python script ([MetricasPCGs.py] (https://github.com/Ornitologia-MZFC/Attila_mitogenomics/blob/main/M%C3%A9tricas_PCGs.py.txt) using Biopython) automates the extraction of protein-coding sequences (CDSs) from annotated genomes and calculates basic nucleotide composition statistics for each extracted gene, saving all results in batch.
 
 **Summary of its functionality:** 
 
@@ -50,3 +52,12 @@ The R script ([MetricasPCGs_SCRIPT.R](https://github.com/Ornitologia-MZFC/Attila
    -- Uses scales = "free_y" because AT content (%) is expressed as a percentage, whereas AT-skew and GC-skew range approximately from -1 to 1.
 
    -- Adds a horizontal dotted reference line at 0 (geom_hline) only to the AT_skew and GC_skew panels through reference_lines.
+
+
+
+Image attribution
+Image: [Image title]
+Author: [Author's name]
+Source: [Original image URL]
+License: CC BY-SA 4.0
+Modifications: No modifications were made.
