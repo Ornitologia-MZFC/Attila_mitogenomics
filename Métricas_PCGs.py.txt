@@ -1,0 +1,124 @@
+
+import os
+import csv
+from Bio import SeqIO
+
+def nucleotide_stats(seq):
+    """Calculate basic nucleotide statistics"""
+    seq = seq.upper()
+    A = seq.count("A")
+    T = seq.count("T")
+    G = seq.count("G")
+    C = seq.count("C")
+    length = len(seq)
+
+    at_content = ((A + T) / length) * 100 if length > 0 else 0
+    at_skew = (A - T) / (A + T) if (A + T) > 0 else 0
+    gc_skew = (G - C) / (G + C) if (G + C) > 0 else 0
+
+    return {
+        "Length": length,
+        "A": A,
+        "T": T,
+        "G": G,
+        "C": C,
+        "AT%": round(at_content, 2),
+        "AT_skew": round(at_skew, 4),
+        "GC_skew": round(gc_skew, 4)
+    }
+
+def extract_from_gbk(gbk_file, fasta_outdir, genome_id, writer):
+    for record in SeqIO.parse(gbk_file, "genbank"):
+        for feature in record.features:
+            if feature.type == "CDS":
+                gene_name = feature.qualifiers.get("gene", ["unknown_gene"])[0]
+                seq = feature.extract(record.seq).upper()
+
+                # Save individual FASTA file
+                fasta_filename = os.path.join(fasta_outdir, f"{genome_id}_{gene_name}.fasta")
+                with open(fasta_filename, "w") as f_out:
+                    f_out.write(f">{genome_id}_{gene_name}\n{seq}\n")
+
+                # Calculate nucleotide statistics
+                stats = nucleotide_stats(seq)
+                stats["Genome"] = genome_id
+                stats["Gene"] = gene_name
+                writer.writerow(stats)
+
+def extract_from_fasta_gff(fasta_file, gff_file, fasta_outdir, genome_id, writer):
+    record = SeqIO.read(fasta_file, "fasta")
+    genome_seq = record.seq
+
+    with open(gff_file) as gff:
+        for line in gff:
+            if line.startswith("#"):
+                continue
+            parts = line.strip().split("\t")
+            if len(parts) < 9 or parts[2] != "CDS":
+                continue
+
+            start, end, strand, attributes = int(parts[3]), int(parts[4]), parts[6], parts[8]
+            gene_name = "unknown_gene"
+
+            if "gene=" in attributes:
+                gene_name = attributes.split("gene=")[1].split(";")[0]
+            elif "Name=" in attributes:
+                gene_name = attributes.split("Name=")[1].split(";")[0]
+
+            seq = genome_seq[start - 1:end]
+            if strand == "-":
+                seq = seq.reverse_complement()
+
+            # Save individual FASTA file
+            fasta_filename = os.path.join(fasta_outdir, f"{genome_id}_{gene_name}.fasta")
+            with open(fasta_filename, "w") as f_out:
+                f_out.write(f">{genome_id}_{gene_name}\n{seq}\n")
+
+            # Calculate nucleotide statistics
+            stats = nucleotide_stats(str(seq))
+            stats["Genome"] = genome_id
+            stats["Gene"] = gene_name
+            writer.writerow(stats)
+
+def batch_extract(input_dir, output_dir="results", csv_outfile="genes_stats.csv"):
+    os.makedirs(output_dir, exist_ok=True)
+    fasta_outdir = os.path.join(output_dir, "genes_fasta")
+    os.makedirs(fasta_outdir, exist_ok=True)
+
+    with open(os.path.join(output_dir, csv_outfile), "w", newline="") as csvfile:
+        fieldnames = ["Genome", "Gene", "Length", "A", "T", "G", "C", "AT%", "AT_skew", "GC_skew"]
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        writer.writeheader()
+
+        for file in os.listdir(input_dir):
+            filepath = os.path.join(input_dir, file)
+            genome_id = os.path.splitext(file)[0]
+
+            if file.endswith(".gbk") or file.endswith(".gbff"):
+                print(f"Processing {file} (GBK)...")
+                extract_from_gbk(filepath, fasta_outdir, genome_id, writer)
+
+            elif file.endswith(".fasta") or file.endswith(".fa"):
+                # Check whether the corresponding GFF3 file exists
+                gff_file = os.path.join(input_dir, genome_id + ".gff3")
+                if os.path.exists(gff_file):
+                    print(f"Processing {file} + {genome_id}.gff3 ...")
+                    extract_from_fasta_gff(filepath, gff_file, fasta_outdir, genome_id, writer)
+                else:
+                    print(f"⚠ No GFF3 file found for {file}; file skipped.")
+
+    print(f"\n✅ Done! Results saved in: {output_dir}/")
+
+import argparse
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="PCG extraction and nucleotide metrics calculation")
+    parser.add_argument("--input", required=True, help="Directory containing GBK or FASTA+GFF3 files")
+    parser.add_argument("--output", default="genes_stats.csv", help="Output CSV filename")
+    args = parser.parse_args()
+
+    batch_extract(args.input, output_dir="results", csv_outfile=args.output)
+
+# ===== EXECUTION =====
+# Place all your files (GBK or FASTA+GFF3 pairs) in a folder, e.g., "input_genomes"
+# batch_extract("input_genomes")
