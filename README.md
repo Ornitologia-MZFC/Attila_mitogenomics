@@ -12,8 +12,7 @@ This repository contains the R and Python scripts to calculate the metrics repor
 **Summary of its functionality:** 
 
 1. *Scans an input directory (--input) for genomic files in two formats:*
-  GenBank (.gbk / .gbff): reads annotations directly using SeqIO.parse.
-  FASTA (.fasta / .fa) + GFF3 (.gff3): looks for a .gff3 file with the same base name (genome_id + ".gff3"). If no matching file is found, the genome file is skipped with a warning.
+  ***GenBank*** (.gbk / .gbff): reads annotations directly using SeqIO.parse and ***FASTA*** (.fasta / .fa) + GFF3 (.gff3): looks for a .gff3 file with the same base name (genome_id + ".gff3"). If no matching file is found, the genome file is skipped with a warning.
 
 3. *Extracts each CDS region (applying reverse complementation when the sequence is located on the - strand in the GFF3 case), retrieving the gene name or assigning "unknown_gene" if neither gene nor Name is available.*
 
@@ -46,7 +45,7 @@ This repository contains the R and Python scripts to calculate the metrics repor
 
 5. *Sets the gene order on the X-axis:* converts Gene into a factor using unique(Gene) to preserve the order in which genes appear in the table rather than sorting them alphabetically.
 
-7. *Creates three vertically stacked panels:*
+7. *Creates vertically stacked panels:*
 
    -- Displays lines and points (geom_line + geom_point) connecting genes by lineage, using custom colors and line types (dotted, solid, longdash).
 
